@@ -35,7 +35,19 @@ class _FeeViewState extends State<FeeView> {
     searchController.addListener(
       searchStudents,
     );
+    loadStudents();
   }
+
+  Future<void> loadStudents() async {
+  await widget.studentController.getStudents();
+
+  if (!mounted) return;
+
+  setState(() {
+    filteredStudents =
+        widget.studentController.searchStudents("");
+  });
+}
 
   @override
   void dispose() {

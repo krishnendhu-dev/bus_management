@@ -1,13 +1,15 @@
 
 import 'package:bus_management/core/storage/preferences_service.dart';
+import 'package:bus_management/modules/admin/view/admin_driver_view.dart';
 import 'package:bus_management/modules/auth/controller/bus_controller.dart';
 import 'package:bus_management/modules/auth/controller/route_controller.dart';
 import 'package:bus_management/modules/auth/controller/student_controller.dart';
+import 'package:bus_management/modules/auth/view/allocation_view.dart';
 import 'package:bus_management/modules/auth/view/bus_view.dart';
-import 'package:bus_management/modules/auth/view/driver_mode_view.dart';
 import 'package:bus_management/modules/auth/view/driver_view.dart';
 import 'package:bus_management/modules/auth/view/fee_view.dart';
 import 'package:bus_management/modules/auth/view/login_view.dart';
+import 'package:bus_management/modules/auth/view/reports_view.dart';
 import "package:bus_management/modules/auth/view/route_view.dart";
 import 'package:bus_management/modules/auth/view/student_view.dart';
 import 'package:bus_management/modules/auth/view/widgets/quick_action_card.dart';
@@ -379,9 +381,14 @@ print("AFTER LOGOUT ROLE: $role");
                         backgroundColor:
                             const Color(0xFFE6F3F0),
 
-                        onTap: () {
-                          // Allocation page
-                        },
+                       onTap: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const AllocationView(),
+    ),
+  );
+},
                       ),
 
                       // ================= FEES =================
@@ -419,8 +426,13 @@ print("AFTER LOGOUT ROLE: $role");
                             const Color(0xFFFFF3DE),
 
                         onTap: () {
-                          // Reports page
-                        },
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const ReportsView(),
+    ),
+  );
+},
                       ),
 
                       // ================= DRIVER MODE =================
@@ -439,7 +451,7 @@ print("AFTER LOGOUT ROLE: $role");
   context,
   MaterialPageRoute(
     builder: (context) =>
-         DriverModeView(),
+         const AdminDriverView(),
   ),
 );
                           // Driver mode
