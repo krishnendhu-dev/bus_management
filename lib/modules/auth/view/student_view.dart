@@ -1,6 +1,8 @@
+import 'package:bus_management/core/storage/preferences_service.dart';
 import 'package:bus_management/modules/auth/controller/student_controller.dart';
 import 'package:bus_management/modules/auth/model/student_model.dart';
 import 'package:bus_management/modules/auth/view/login_view.dart';
+import 'package:bus_management/services/token_service.dart';
 import 'package:flutter/material.dart';
 
 import 'add_student_view.dart';
@@ -23,14 +25,20 @@ class _StudentViewState
 
   final TextEditingController searchController =
       TextEditingController();
+    
+  final PreferencesService preferencesService = 
+      PreferencesService();
 
   List<Student> filteredStudents = [];
+
+  
 
  @override
 void initState() {
   super.initState();
 
   filteredStudents = controller.students;
+  
 
   searchController.addListener(
     searchStudents,
@@ -207,14 +215,19 @@ void initState() {
           IconButton(
     icon: const Icon(Icons.logout),
     tooltip: "Logout",
-    onPressed: () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const LoginView(),
-        ),
-      );
-    },
+  onPressed: () async {
+  await preferencesService.clearLoginData();
+  await TokenService.clearToken();
+
+  if (!mounted) return;
+
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const LoginView(),
+    ),
+  );
+},
   ),
 
         ],

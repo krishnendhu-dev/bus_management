@@ -15,6 +15,8 @@ class SplashController {
     await Future.delayed(const Duration(seconds: 3));
 final isLoggedIn = await preferencesService.getLoginState();
     final role = await preferencesService.getRole();
+    print("🔐 SPLASH LOGIN STATE: $isLoggedIn");
+print("🔐 SPLASH ROLE: $role");
 
     if (!context.mounted) return;
 
