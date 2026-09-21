@@ -184,7 +184,7 @@ void initState() {
         ),
 
         title: const Text(
-          "Student Management",
+          "Student Dashboard",
           style: TextStyle(
             color: Colors.black,
             fontSize: 24,
