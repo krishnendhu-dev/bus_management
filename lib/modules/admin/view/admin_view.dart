@@ -2,6 +2,7 @@
 import 'package:bus_management/core/storage/preferences_service.dart';
 import 'package:bus_management/modules/admin/view/admin_driver_view.dart';
 import 'package:bus_management/modules/auth/controller/bus_controller.dart';
+import 'package:bus_management/modules/auth/controller/driver_controller.dart';
 import 'package:bus_management/modules/auth/controller/route_controller.dart';
 import 'package:bus_management/modules/auth/controller/student_controller.dart';
 import 'package:bus_management/modules/auth/view/allocation_view.dart';
@@ -29,6 +30,26 @@ class AdminView extends StatefulWidget {
 class _AdminViewState extends State<AdminView> {
   final RouteController routeController = RouteController();
   final BusController busController = BusController();
+  final StudentController studentController = StudentController();
+  final DriverController driverController = DriverController();
+
+@override
+void initState() {
+  super.initState();
+
+  loadDashboardData();
+}
+
+Future<void> loadDashboardData() async {
+  await routeController.getRoutes();
+  await busController.getBuses();
+  await studentController.getStudents();
+  await driverController.getDrivers();
+
+  if (mounted) {
+    setState(() {});
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +189,7 @@ print("AFTER LOGOUT ROLE: $role");
                 Expanded(
                   child:StatCard(
   icon: Icons.alt_route,
-  value: '4',
+  value: routeController.routes.length.toString(),
   title: 'Total Routes',
   colors: const [
     Color(0xFF1451A4),
@@ -182,8 +203,8 @@ print("AFTER LOGOUT ROLE: $role");
                 Expanded(
                   child: StatCard(
   icon: Icons.alt_route,
-  value: '4',
-  title: 'Total Routes',
+  value: busController.buses.length.toString(),
+title: 'Total Buses',
   colors: const [
     Color(0xFF1451A4),
     Color(0xFF3975D0),
@@ -201,8 +222,8 @@ print("AFTER LOGOUT ROLE: $role");
                 Expanded(
                   child:StatCard(
   icon: Icons.alt_route,
-  value: '4',
-  title: 'Total Routes',
+  value: studentController.students.length.toString(),
+title: 'Total Students',
   colors: const [
     Color(0xFF1451A4),
     Color(0xFF3975D0),
@@ -215,8 +236,8 @@ print("AFTER LOGOUT ROLE: $role");
                 Expanded(
                   child: StatCard(
   icon: Icons.alt_route,
-  value: '4',
-  title: 'Total Routes',
+  value: driverController.drivers.length.toString(),
+title: 'Total Drivers',
   colors: const [
     Color(0xFF1451A4),
     Color(0xFF3975D0),
