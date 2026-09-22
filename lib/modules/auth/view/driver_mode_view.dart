@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bus_management/modules/auth/controller/driver_mode_controller.dart';
 import 'package:bus_management/modules/auth/view/login_view.dart';
 
@@ -18,6 +20,7 @@ class _DriverModeViewState extends State<DriverModeView> {
   final Color primaryColor = const Color(0xff1250A4);
 
   bool isLoading = true;
+  Timer? _uiTimer;
 
  @override
 void initState() {
@@ -60,31 +63,47 @@ void initState() {
   // START / STOP TRIP
   // --------------------------------------------------
 
-  void toggleTrip() {
-    if (controller.isTripActive) {
-      setState(() {
-        controller.stopTrip();
-      });
+Future<void> toggleTrip() async {
+  if (controller.isTripActive) {
+    controller.stopTrip();
 
-      return;
-    }
+    _uiTimer?.cancel();
+    _uiTimer = null;
 
-    if (controller.selectedBus == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            "Please select a bus first",
-          ),
-        ),
-      );
+    setState(() {});
 
-      return;
-    }
-
-    setState(() {
-      controller.startTrip();
-    });
+    return;
   }
+
+  if (controller.selectedBus == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          "Please select a bus first",
+        ),
+      ),
+    );
+
+    return;
+  }
+
+  final success = await controller.startTrip();
+
+  if (!mounted) return;
+
+  if (success) {
+    setState(() {});
+
+    _uiTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) {
+        if (mounted) {
+          setState(() {});
+        }
+      },
+    );
+  }
+}
 
   // --------------------------------------------------
   // BUS DROPDOWN
