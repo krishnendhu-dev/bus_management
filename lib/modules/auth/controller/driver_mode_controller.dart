@@ -1,5 +1,5 @@
-import 'dart:async';
-import 'dart:math';
+import 'dart:async';import 'package:geolocator/geolocator.dart';
+
 
 import 'package:bus_management/modules/auth/model/driver_mode_model.dart';
 import 'package:bus_management/services/api_service.dart';
@@ -11,12 +11,13 @@ class DriverModeController {
   final List<String> availableBuses = [];
 
   String? selectedBus;
+  String? selectedBusId;
 
   DriverMode? currentTrip;
 
   Timer? _timer;
 
-  final Random _random = Random();
+  
   final ApiService apiService = ApiService();
 
   // --------------------------------------------------
@@ -32,10 +33,11 @@ Future<void> loadDriverData() async {
 
   
 
-   if (driver.assignedBusName.isNotEmpty) {
-    availableBuses.add(driver.assignedBusName);
-    selectedBus = driver.assignedBusName;
-  }
+ if (driver.assignedBusName.isNotEmpty) {
+  availableBuses.add(driver.assignedBusName);
+  selectedBus = driver.assignedBusName;
+  selectedBusId = driver.assignedBusId;
+}
 
   print("DRIVER NAME: ${driver.name}");
   print("ASSIGNED BUS: ${driver.assignedBusName}");
@@ -49,7 +51,7 @@ Future<void> loadDriverData() async {
   // START TRIP
   // --------------------------------------------------
 
-  bool startTrip() {
+  Future<bool> startTrip() async {
     if (selectedBus == null) {
       return false;
     }
@@ -60,7 +62,7 @@ Future<void> loadDriverData() async {
     );
 
     // Send first GPS update immediately
-    _broadcastLocation();
+    await _broadcastLocation();
 
     // Then update every 20 seconds
     _timer = Timer.periodic(
@@ -77,23 +79,40 @@ Future<void> loadDriverData() async {
   // SIMULATED GPS UPDATE
   // --------------------------------------------------
 
-  void _broadcastLocation() {
-    if (currentTrip == null ||
-        !currentTrip!.isTripActive) {
-      return;
-    }
-
-    // Temporary simulated coordinates.
-    // Replace this with real GPS later.
-    currentTrip!.latitude =
-        11.2588 + (_random.nextDouble() * 0.01);
-
-    currentTrip!.longitude =
-        75.7804 + (_random.nextDouble() * 0.01);
-
-    currentTrip!.lastBroadcastTime =
-        DateTime.now();
+ Future<void> _broadcastLocation() async {
+  if (currentTrip == null ||
+      !currentTrip!.isTripActive) {
+    return;
   }
+
+  try {
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+      ),
+    );
+
+    currentTrip!.latitude = position.latitude;
+    currentTrip!.longitude = position.longitude;
+    currentTrip!.lastBroadcastTime = DateTime.now();
+
+
+    print("REAL GPS LATITUDE: ${position.latitude}");
+    print("REAL GPS LONGITUDE: ${position.longitude}");
+
+    if (selectedBusId != null && selectedBusId!.isNotEmpty) {
+  final success = await apiService.sendLocation(
+    busId: selectedBusId!,
+    latitude: position.latitude,
+    longitude: position.longitude,
+  );
+
+  print("LOCATION SENT TO BACKEND: $success");
+}
+  } catch (e) {
+    print("GPS ERROR: $e");
+  }
+}
 
   // --------------------------------------------------
   // STOP TRIP

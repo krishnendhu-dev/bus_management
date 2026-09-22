@@ -102,10 +102,23 @@ class DriverController {
   // }
 
 
-  void deleteDriver(String id) {
-    drivers.removeWhere((driver) => driver.id == id);
-    searchDriver(searchController.text);
+  Future<bool> deleteDriver(String id) async {
+  try {
+    final success = await apiService.deleteDriver(id);
+
+    if (success) {
+      await getDrivers();
+      debugPrint("DRIVER DELETED SUCCESSFULLY");
+      return true;
+    }
+
+    debugPrint("DRIVER DELETE FAILED");
+    return false;
+  } catch (e) {
+    debugPrint("DELETE DRIVER CONTROLLER ERROR: $e");
+    return false;
   }
+}
 
    void dispose() {
     searchController.dispose();

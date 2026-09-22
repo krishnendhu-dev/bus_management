@@ -535,4 +535,146 @@ Future<bool> registerDriver(DriverModel driver) async {
     debugPrint("REGISTER DRIVER ERROR: $e");
     return false;
   }
-}}
+}
+
+Future<bool> updateDriver({
+  required String id,
+  required String name,
+  required String phone,
+  required String email,
+  required String licenseNumber,
+  required String assignedBusId,
+}) async {
+  try {
+    final token = await token_service.TokenService.getToken();
+
+    if (token == null || token.isEmpty) {
+      debugPrint("DRIVER UPDATE: Token not found");
+      return false;
+    }
+
+    final url = Uri.parse("$baseUrl/api/Driver/$id");
+
+    final requestBody = jsonEncode({
+      "name": name,
+      "phone": phone,
+      "email": email,
+      "licenseNumber": licenseNumber,
+      "assignedBusId": assignedBusId,
+    });
+
+    debugPrint("========== UPDATE DRIVER ==========");
+    debugPrint("URL: $url");
+    debugPrint("REQUEST BODY: $requestBody");
+
+    final response = await http.put(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+      body: requestBody,
+    );
+
+    debugPrint("DRIVER UPDATE STATUS: ${response.statusCode}");
+    debugPrint("DRIVER UPDATE RESPONSE: ${response.body}");
+    debugPrint("===================================");
+
+    if (response.statusCode == 200) {
+      return true;
+    }
+
+    return false;
+  } catch (e) {
+    debugPrint("UPDATE DRIVER ERROR: $e");
+    return false;
+  }
+}
+
+Future<bool> deleteDriver(String id) async {
+  try {
+    final token = await token_service.TokenService.getToken();
+
+    if (token == null || token.isEmpty) {
+      debugPrint("DRIVER DELETE: Token not found");
+      return false;
+    }
+
+    final url = Uri.parse("$baseUrl/api/Driver/$id");
+
+    debugPrint("========== DELETE DRIVER ==========");
+    debugPrint("URL: $url");
+
+    final response = await http.delete(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+    );
+
+    debugPrint("DRIVER DELETE STATUS: ${response.statusCode}");
+    debugPrint("DRIVER DELETE RESPONSE: ${response.body}");
+    debugPrint("===================================");
+
+    if (response.statusCode == 200 || response.statusCode == 204) {
+      return true;
+    }
+
+    return false;
+  } catch (e) {
+    debugPrint("DELETE DRIVER ERROR: $e");
+    return false;
+  }
+}
+
+Future<bool> sendLocation({
+  required String busId,
+  required double latitude,
+  required double longitude,
+}) async {
+  try {
+    final token = await token_service.TokenService.getToken();
+
+    if (token == null || token.isEmpty) {
+      debugPrint("TRACKING: Token not found");
+      return false;
+    }
+
+    final url = Uri.parse("$baseUrl/api/Tracking/location");
+
+    final requestBody = jsonEncode({
+      "busId": busId,
+      "latitude": latitude,
+      "longitude": longitude,
+    });
+
+    debugPrint("========== SEND LOCATION ==========");
+    debugPrint("URL: $url");
+    debugPrint("REQUEST BODY: $requestBody");
+
+    final response = await http.post(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+      body: requestBody,
+    );
+
+    debugPrint("TRACKING STATUS: ${response.statusCode}");
+    debugPrint("TRACKING RESPONSE: ${response.body}");
+    debugPrint("===================================");
+
+    if (response.statusCode == 200 ||
+        response.statusCode == 201) {
+      return true;
+    }
+
+    return false;
+  } catch (e) {
+    debugPrint("SEND LOCATION ERROR: $e");
+    return false;
+  }
+}
+}
