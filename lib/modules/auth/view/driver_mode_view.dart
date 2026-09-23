@@ -1,4 +1,4 @@
-import 'dart:async';
+
 
 import 'package:bus_management/modules/auth/controller/driver_mode_controller.dart';
 import 'package:bus_management/modules/auth/view/login_view.dart';
@@ -20,7 +20,7 @@ class _DriverModeViewState extends State<DriverModeView> {
   final Color primaryColor = const Color(0xff1250A4);
 
   bool isLoading = true;
-  Timer? _uiTimer;
+  
 
  @override
 void initState() {
@@ -55,6 +55,7 @@ void initState() {
 
   @override
   void dispose() {
+    
     controller.dispose();
     super.dispose();
   }
@@ -67,11 +68,9 @@ Future<void> toggleTrip() async {
   if (controller.isTripActive) {
     controller.stopTrip();
 
-    _uiTimer?.cancel();
-    _uiTimer = null;
-
-    setState(() {});
-
+    if (mounted) {
+      setState(() {});
+    }
     return;
   }
 
@@ -94,16 +93,9 @@ Future<void> toggleTrip() async {
   if (success) {
     setState(() {});
 
-    _uiTimer = Timer.periodic(
-      const Duration(seconds: 1),
-      (_) {
-        if (mounted) {
-          setState(() {});
         }
-      },
-    );
-  }
 }
+      
 
   // --------------------------------------------------
   // BUS DROPDOWN
