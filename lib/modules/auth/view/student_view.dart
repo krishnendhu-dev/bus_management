@@ -2,6 +2,7 @@ import 'package:bus_management/core/storage/preferences_service.dart';
 import 'package:bus_management/modules/auth/controller/student_controller.dart';
 import 'package:bus_management/modules/auth/model/student_model.dart';
 import 'package:bus_management/modules/auth/view/login_view.dart';
+import 'package:bus_management/modules/auth/view/student_tracking_view.dart';
 import 'package:bus_management/services/token_service.dart';
 import 'package:flutter/material.dart';
 
@@ -692,6 +693,24 @@ void initState() {
                 ),
               ),
             ),
+
+            const SizedBox(height: 16),
+
+SizedBox(
+  width: double.infinity,
+  child: ElevatedButton.icon(
+   onPressed: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => const StudentTrackingView(),
+    ),
+  );
+},
+    icon: const Icon(Icons.location_on_outlined),
+    label: const Text("Track Bus"),
+  ),
+),
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:bus_management/modules/auth/model/student_model.dart';
+import 'package:bus_management/modules/auth/model/tracking_model.dart';
 import 'package:bus_management/services/token_service.dart' as token_service;
 import 'package:http/http.dart' as http;
 import 'package:hive/hive.dart';
@@ -675,6 +676,89 @@ Future<bool> sendLocation({
   } catch (e) {
     debugPrint("SEND LOCATION ERROR: $e");
     return false;
+  }
+}
+
+Future<TrackingModel?> getBusTracking(String busId) async {
+  try {
+    final token = await token_service.TokenService.getToken();
+
+    if (token == null || token.isEmpty) {
+      debugPrint("TRACKING: Token not found");
+      return null;
+    }
+
+    final url = Uri.parse("$baseUrl/api/Tracking/bus/$busId");
+
+    final response = await http.get(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+    );
+
+    debugPrint("========== GET BUS TRACKING ==========");
+    debugPrint("URL: $url");
+    debugPrint("TRACKING STATUS: ${response.statusCode}");
+    debugPrint("TRACKING RESPONSE: ${response.body}");
+    debugPrint("======================================");
+
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+
+      final data = decoded["data"];
+
+      if (data != null) {
+        return TrackingModel.fromJson(data);
+      }
+    }
+
+    return null;
+  } catch (e) {
+    debugPrint("GET BUS TRACKING ERROR: $e");
+    return null;
+  }
+}
+
+Future<TrackingModel?> getMyBusTracking() async {
+  try {
+    final token = await token_service.TokenService.getToken();
+
+    if (token == null || token.isEmpty) {
+      debugPrint("MY BUS TRACKING: Token not found");
+      return null;
+    }
+
+    final url = Uri.parse("$baseUrl/api/Tracking/my-bus");
+
+    final response = await http.get(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+    );
+
+    debugPrint("========== GET MY BUS TRACKING ==========");
+    debugPrint("URL: $url");
+    debugPrint("STATUS: ${response.statusCode}");
+    debugPrint("RESPONSE: ${response.body}");
+    debugPrint("=========================================");
+
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+      final data = decoded["data"];
+
+      if (data != null) {
+        return TrackingModel.fromJson(data);
+      }
+    }
+
+    return null;
+  } catch (e) {
+    debugPrint("GET MY BUS TRACKING ERROR: $e");
+    return null;
   }
 }
 }
